@@ -12,7 +12,9 @@ using UnityEngine.UI;
 public class ChessHud : MonoBehaviour
 {
     ChessGame game;
-    Text status, aiInfo, levelLabel, modeLabel;
+    Text status, aiInfo, levelLabel, modeLabel, textoConsejo;
+    GameObject cuadroConsejo;
+    Button botonConsejo;
     readonly List<Button> panelButtons = new List<Button>();
     static readonly List<RaycastResult> hits = new List<RaycastResult>();
 
@@ -40,6 +42,15 @@ public class ChessHud : MonoBehaviour
         Text t;
         UiKit.Btn(c, "Instrucciones", new Vector2(0.70f, 0.90f), new Vector2(0.98f, 0.99f),
                   () => SceneManager.LoadScene(UiKit.EscenaInstrucciones), out t);
+
+        // Boton y cuadro del consejero
+        botonConsejo = UiKit.Btn(c, "Consejo", new Vector2(0.70f, 0.80f), new Vector2(0.98f, 0.89f),
+                                 () => game.PedirConsejo(), out t);
+        Image fondo = UiKit.Panel(c, new Vector2(0.02f, 0.07f), new Vector2(0.98f, 0.24f), new Color(0.15f, 0.05f, 0.25f, 0.85f));
+        fondo.raycastTarget = false;
+        cuadroConsejo = fondo.gameObject;
+        textoConsejo = UiKit.Label(fondo.transform, "", new Vector2(0.02f, 0.03f), new Vector2(0.98f, 0.97f),
+                                   TextAnchor.MiddleLeft, Color.white, 40);
     }
 
     // UI en RA: Canvas en el mundo, tumbado frente al lado de las blancas
@@ -84,6 +95,12 @@ public class ChessHud : MonoBehaviour
         aiInfo.text = game.AiInfo();
         levelLabel.text = "Nivel IA: " + game.level;
         modeLabel.text = game.vsAI ? "Contra IA" : "2 personas";
+
+        // el cuadro del consejo solo se ve cuando hay algo que decir
+        string tc = game.TextoConsejo();
+        cuadroConsejo.SetActive(tc != "");
+        textoConsejo.text = tc;
+        botonConsejo.interactable = !game.Busy && !game.Thinking && !game.PensandoConsejo;
 
         bool on = !game.Busy;
         for (int i = 0; i < panelButtons.Count; i++) panelButtons[i].interactable = on;

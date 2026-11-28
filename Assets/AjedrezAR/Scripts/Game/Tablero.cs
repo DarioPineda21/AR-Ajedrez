@@ -13,6 +13,7 @@ public class Tablero : MonoBehaviour
     public static readonly Color CaptureColor = new Color(0.90f, 0.40f, 0.30f);
     public static readonly Color CheckColor = new Color(0.85f, 0.15f, 0.15f);
     public static readonly Color LastMoveColor = new Color(0.55f, 0.70f, 0.90f);
+    public static readonly Color ConsejoColor = new Color(0.75f, 0.35f, 0.95f);   // morado para el consejo
 
     [Header("Se asignan solos al armar el proyecto")]
     public Transform piezas;                       // objeto "Piezas" (con Blancas y Negras)

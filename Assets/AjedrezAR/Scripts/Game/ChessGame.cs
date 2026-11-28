@@ -41,6 +41,11 @@ public class ChessGame : MonoBehaviour
 
     bool yaAvisoFin = false;   // para no avisar dos veces que se acabo la partida
 
+    // Consejero (motor + Groq)
+    ConsejoIA consejo;
+    bool hayConsejo = false;
+    Move jugadaConsejo;
+
     int lastScreenW, lastScreenH;
 
     void Awake()
@@ -55,6 +60,7 @@ public class ChessGame : MonoBehaviour
             return;
         }
         view.Init();
+        consejo = gameObject.AddComponent<ConsejoIA>();
         hud = gameObject.AddComponent<ChessHud>();
         hud.Init(this, cam);
 
@@ -135,6 +141,7 @@ public class ChessGame : MonoBehaviour
         hasLastMove = false;
         lastStats = default(SearchResult);
         yaAvisoFin = false;
+        QuitarConsejo();
 
         view.Rebuild(board);
         Refresh();
@@ -169,6 +176,12 @@ public class ChessGame : MonoBehaviour
             view.Highlight(lastMove.To, Tablero.LastMoveColor);
         }
         if (inCheck) view.Highlight(board.KingSquare(board.WhiteToMove), Tablero.CheckColor);
+        // la jugada que recomienda el consejero va en morado
+        if (hayConsejo)
+        {
+            view.Highlight(jugadaConsejo.From, Tablero.ConsejoColor);
+            view.Highlight(jugadaConsejo.To, Tablero.ConsejoColor);
+        }
         if (selected >= 0)
         {
             view.Highlight(selected, Tablero.SelectedColor);
@@ -206,6 +219,7 @@ public class ChessGame : MonoBehaviour
         animating = true;
         selected = -1;
 
+        QuitarConsejo();   // si ya se movio, el consejo ya no sirve
         UndoInfo u = board.MakeMove(m);
         history.Add(u);
         hasLastMove = true;
@@ -225,6 +239,7 @@ public class ChessGame : MonoBehaviour
         aiRequested = false;
         if (history.Count == 0) return;
 
+        QuitarConsejo();
         PopMove();
         // contra la IA se deshace hasta que vuelva a mover la persona (blancas)
         if (vsAI)
@@ -374,6 +389,38 @@ public class ChessGame : MonoBehaviour
     {
         level = Mathf.Clamp(level + delta, 1, 4);
     }
+
+    // ---------- Consejo ----------
+
+    // Boton Consejo: solo cuando te toca mover a ti
+    public void PedirConsejo()
+    {
+        if (animating || status != GameStatus.Playing || IsAITurn() || yaAvisoFin) return;
+        int mateEn = 0;
+        if (Campana.activa) mateEn = JugadasRestantes();
+        consejo.Pedir(this, board, mateEn);
+    }
+
+    // La llama ConsejoIA cuando el motor ya encontro la jugada
+    public void MostrarConsejo(Move m)
+    {
+        jugadaConsejo = m;
+        hayConsejo = true;
+        Refresh();
+    }
+
+    void QuitarConsejo()
+    {
+        hayConsejo = false;
+        if (consejo != null) consejo.Cancelar();
+    }
+
+    public string TextoConsejo()
+    {
+        return consejo != null ? consejo.texto : "";
+    }
+
+    public bool PensandoConsejo { get { return consejo != null && consejo.pensando; } }
 
     // ---------- Panel viejo con OnGUI (se deja por si hace falta depurar) ----------
 

@@ -27,3 +27,7 @@
 Packages/com.ptc.vuforia.engine-*.tgz
 Assets/Editor/Migration/
 Assets/Editor/Migration.meta
+
+# Llave de Groq del consejero (no se sube)
+Assets/AjedrezAR/Resources/ClaveGroq.txt
+Assets/AjedrezAR/Resources/ClaveGroq.txt.meta
