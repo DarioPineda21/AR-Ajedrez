@@ -44,6 +44,9 @@ public class Tablero : MonoBehaviour
     // Su superficie de juego queda en y = 0 y cada casilla mide 1, igual que el plano.
     void PonerModelo3D()
     {
+        // Si ya se puso en el editor (menu Ajedrez > Poner tablero 3D en la escena) no se hace nada
+        if (transform.Find("Tablero 3D") != null) return;
+
         GameObject prefab = Resources.Load<GameObject>("Tablero3D/Tablero");
         if (prefab == null) return;
 

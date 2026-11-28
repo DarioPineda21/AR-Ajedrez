@@ -39,6 +39,8 @@ public class ChessGame : MonoBehaviour
     // Con AR la camara es la de Vuforia (la mueve el telefono): no se toca ni se acerca
     [HideInInspector] public bool modoAR = false;
 
+    bool yaAvisoFin = false;   // para no avisar dos veces que se acabo la partida
+
     int lastScreenW, lastScreenH;
 
     void Awake()
@@ -55,6 +57,10 @@ public class ChessGame : MonoBehaviour
         view.Init();
         hud = gameObject.AddComponent<ChessHud>();
         hud.Init(this, cam);
+
+        // Si venimos de la campaña la dificultad depende del nivel
+        if (Campana.activa) level = Campana.DificultadIA();
+
         NewGame();
     }
 
@@ -121,11 +127,14 @@ public class ChessGame : MonoBehaviour
         aiRequested = false;
         animating = false;
 
-        board = Board.Start();
+        // En la campaña se empieza con el problema del nivel, si no, con la posicion normal
+        if (Campana.activa) board = Board.FromFen(Campana.Posicion());
+        else board = Board.Start();
         history.Clear();
         selected = -1;
         hasLastMove = false;
         lastStats = default(SearchResult);
+        yaAvisoFin = false;
 
         view.Rebuild(board);
         Refresh();
@@ -137,6 +146,21 @@ public class ChessGame : MonoBehaviour
         legal = board.LegalMoves();
         status = board.GetStatus(legal);
         inCheck = board.InCheck();
+
+        // En la campaña, cuando se acaba la partida se pasa al siguiente nivel o a la derrota
+        if (Campana.activa && status != GameStatus.Playing && !yaAvisoFin)
+        {
+            yaAvisoFin = true;
+            // solo se gana si el mate es a las negras (le toca a las negras y no tienen jugadas)
+            bool gano = status == GameStatus.Checkmate && !board.WhiteToMove;
+            StartCoroutine(AvisarFin(gano));
+        }
+        // Si ya hiciste todas tus jugadas y no fue mate, pierdes
+        else if (Campana.activa && !yaAvisoFin && !board.WhiteToMove && JugadasRestantes() <= 0)
+        {
+            yaAvisoFin = true;
+            StartCoroutine(AvisarFin(false));
+        }
 
         view.ClearHighlights();
         if (hasLastMove)
@@ -156,9 +180,25 @@ public class ChessGame : MonoBehaviour
         }
     }
 
+    // Jugadas que le quedan a las blancas para dar el mate (solo en la campaña).
+    // El problema empieza con las blancas, entonces las jugadas blancas son las impares del historial.
+    public int JugadasRestantes()
+    {
+        int hechas = (history.Count + 1) / 2;
+        return Campana.JugadasParaMate() - hechas;
+    }
+
+    // Espera 2 segundos para que se alcance a ver el jaque mate y luego avisa a la campaña
+    IEnumerator AvisarFin(bool gano)
+    {
+        yield return new WaitForSeconds(2f);
+        Campana.TerminoPartida(gano);
+    }
+
     bool IsAITurn()
     {
-        return vsAI && !board.WhiteToMove && status == GameStatus.Playing;
+        // si ya se acabo el nivel de la campaña la IA ya no mueve
+        return vsAI && !board.WhiteToMove && status == GameStatus.Playing && !yaAvisoFin;
     }
 
     IEnumerator PlayMove(Move m)
@@ -362,7 +402,9 @@ public class ChessGame : MonoBehaviour
             case GameStatus.DrawFiftyMoves: return "Tablas por la regla de las 50 jugadas";
             case GameStatus.DrawMaterial: return "Tablas por material insuficiente";
         }
-        return "Turno de las " + (board.WhiteToMove ? "blancas" : "negras") + (inCheck ? " (jaque)" : "");
+        string texto = "Turno de las " + (board.WhiteToMove ? "blancas" : "negras") + (inCheck ? " (jaque)" : "");
+        if (Campana.activa) texto += "\nMate en " + Campana.JugadasParaMate() + ": te quedan " + Mathf.Max(0, JugadasRestantes()) + " jugadas";
+        return texto;
     }
 
     void OnGUI()

@@ -29,16 +29,26 @@ public class InstruccionesUI : MonoBehaviour
             "2. Toca la casilla a la que quieres moverla.\n" +
             "3. La IA contesta con las negras. Espera a que mueva.\n" +
             "4. El panel junto al tablero sirve para empezar otra partida, deshacer y cambiar el nivel de la IA.\n" +
-            "5. Si una casilla se pone roja, ese rey está en jaque. Gana quien da jaque mate.";
+            "5. Si una casilla se pone roja, ese rey está en jaque. Gana quien da jaque mate.\n" +
+            "6. En la campaña cada nivel es un problema: tienes que dar jaque mate en 2 o 3 jugadas. Al final esta la Reina Madre.";
         UiKit.Label(c, pasos, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.66f),
                     TextAnchor.UpperLeft, new Color(0.9f, 0.9f, 0.9f), 48);
 
         Text t;
-        UiKit.Btn(c, "Jugar", new Vector2(0.25f, 0.06f), new Vector2(0.75f, 0.18f), Jugar, out t);
+        UiKit.Btn(c, "Juego libre", new Vector2(0.06f, 0.06f), new Vector2(0.48f, 0.18f), Jugar, out t);
+        UiKit.Btn(c, "Campaña", new Vector2(0.52f, 0.06f), new Vector2(0.94f, 0.18f), JugarCampana, out t);
     }
 
+    // Juego libre: una partida normal contra la IA, sin niveles
     void Jugar()
     {
+        Campana.Salir();
         SceneManager.LoadScene(UiKit.EscenaJuego);
+    }
+
+    // Campaña: 3 niveles y el jefe, con pantalla de carga antes de cada uno
+    void JugarCampana()
+    {
+        Campana.Empezar();
     }
 }
