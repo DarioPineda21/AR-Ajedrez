@@ -1,5 +1,5 @@
 {
-  "dependencies": {
+    "dependencies": {
     "com.unity.ai.navigation": "2.0.5",
     "com.unity.collab-proxy": "2.14.0",
     "com.unity.ide.rider": "3.0.31",
@@ -43,15 +43,5 @@
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
     "com.unity.modules.xr": "1.0.0",
-    "com.ptc.vuforia.engine": "11.4.4"
-  },
-  "scopedRegistries": [
-    {
-      "name": "Vuforia",
-      "url": "https://registry.vuforia.com",
-      "scopes": [
-        "com.ptc.vuforia"
-      ]
-    }
-  ]
+    "com.ptc.vuforia.engine": "file:com.ptc.vuforia.engine-11.4.4.tgz"}
 }

@@ -17,8 +17,10 @@ using Vuforia;
 //                                          -> crea el marcador a partir de una imagen
 //        - ObserverBehaviour.OnTargetStatusChanged -> evento "se ve / se perdio el marcador"
 //
-//  Lo que hace este script: crea el Image Target del tablero con la imagen Marcador.png,
-//  pega el juego (objeto Ajedrez) al marcador y lo muestra solo cuando la camara lo ve.
+//  Lo que hace este script: crea el Image Target del tablero. Por defecto lo carga de la
+//  base de datos que hicimos en el Target Manager (StreamingAssets/Vuforia/AjedrezAR.xml,
+//  target "Tablero"). Si se apaga usarBaseDeDatos lo crea con la imagen Marcador.png.
+//  Despues pega el juego (objeto Ajedrez) al marcador y lo muestra solo cuando la camara lo ve.
 //  Si Vuforia no arranca (sin licencia, sin camara) el juego se queda en modo normal,
 //  sin AR, como en la prueba 1.
 // =====================================================================================
@@ -26,15 +28,18 @@ using Vuforia;
 public class MarcadorAR : MonoBehaviour
 {
     [Header("Marcador")]
+    public bool usarBaseDeDatos = true;                  // usar la base de datos del Target Manager
+    public string rutaBaseDeDatos = "Vuforia/AjedrezAR.xml"; // dentro de StreamingAssets
+    public string nombreTarget = "Tablero";              // nombre del target en la base de datos
     public Texture2D marcador;                   // imagen que se imprime (Texturas/Marcador.png)
     public float anchoMarcadorMetros = 0.20f;    // lo que mide la hoja impresa, en metros
+    public float cuadrosMarcador = 10f;          // cuantas casillas caben a lo ancho del marcador
 
     [Header("Juego")]
     public ChessGame juego;                      // objeto Ajedrez
     public bool usarAR = true;                   // si esta apagado se juega como en la prueba 1
 
-    // El marcador tiene 10 cuadros de ancho: 1 de margen, 8 del tablero y 1 de margen
-    const float CuadrosMarcador = 10f;
+    // El marcador mide 10 casillas de ancho: el tablero 3D mide 9.4 con su marco
     const float Oculto = 0.0001f;
 
     ImageTargetBehaviour target;
@@ -94,7 +99,7 @@ public class MarcadorAR : MonoBehaviour
     // Ya con la camara corriendo se crea el marcador y se pega el juego a el
     void AlArrancarVuforia()
     {
-        if (marcador == null)
+        if (!usarBaseDeDatos && marcador == null)
         {
             PasarAModoPlano("Falta la imagen del marcador. Modo sin AR");
             return;
@@ -102,7 +107,10 @@ public class MarcadorAR : MonoBehaviour
 
         try
         {
-            target = VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(marcador, anchoMarcadorMetros, "TableroAjedrez");
+            if (usarBaseDeDatos)
+                target = VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(rutaBaseDeDatos, nombreTarget);
+            else
+                target = VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(marcador, anchoMarcadorMetros, "TableroAjedrez");
         }
         catch (System.Exception e)
         {
@@ -115,6 +123,10 @@ public class MarcadorAR : MonoBehaviour
             PasarAModoPlano("Falta la licencia de Vuforia o el marcador. Modo sin AR");
             return;
         }
+
+        // Si el target es grande (por ejemplo 20 unidades) la camara tiene que ver mas lejos
+        Camera cam = Camera.main;
+        if (cam != null) cam.farClipPlane = Mathf.Max(100f, target.GetSize().x * 50f);
 
         target.OnTargetStatusChanged += AlCambiarEstado;
         juego.transform.SetParent(target.transform, false);
@@ -154,7 +166,11 @@ public class MarcadorAR : MonoBehaviour
         visible = true;
         perdidoDesde = -1f;
         mensaje = "";
-        float mundo = anchoMarcadorMetros / CuadrosMarcador;
+        // El ancho sale del propio target (la base de datos guarda el que pusimos en el
+        // Target Manager), asi no importa si se capturo en metros o en centimetros
+        float ancho = target != null ? target.GetSize().x : anchoMarcadorMetros;
+        if (ancho <= 0f) ancho = anchoMarcadorMetros;
+        float mundo = ancho / cuadrosMarcador;
         float padre = target != null ? Mathf.Max(1e-6f, target.transform.lossyScale.x) : 1f;
         juego.transform.localScale = Vector3.one * (mundo / padre);
     }

@@ -7,20 +7,34 @@ Equipo: Barcenas Torres David Farid y Pineda Sánchez Darío.
 ## Cómo abrirlo
 
 1. Unity 6 (6000.0.36f1) con la plantilla URP.
-2. En Unity Hub: Add > Add project from disk y elegir esta carpeta. Unity baja Vuforia Engine 11.4.4 desde el registro de Vuforia que está en `Packages/manifest.json`.
-3. Poner la licencia de Vuforia (ver abajo).
-4. Abrir la escena `Assets/AjedrezAR/Escenas/AjedrezAR.unity` y darle Play.
+2. En Unity Hub: Add > Add project from disk y elegir esta carpeta.
+3. Instalar Vuforia Engine 11.4.4 (ver abajo). Hasta que esté instalado, Unity marca errores en los scripts de AR.
+4. Poner la licencia de Vuforia (ver abajo).
+5. Abrir la escena `Assets/AjedrezAR/Escenas/AjedrezAR.unity` y darle Play.
 
 Si se importa `Entregables/AjedrezAR.unitypackage` en un proyecto 3D URP vacío, primero hay que instalar Vuforia Engine 11.4.4 (Package Manager), porque los scripts de AR lo usan.
 
 ## Vuforia y el marcador (P2)
+
+### Instalar Vuforia Engine 11.4.4
+
+El registro de Vuforia (`registry.vuforia.com`) ya no responde, así que el paquete se instala desde un archivo local. `Packages/manifest.json` pide `file:com.ptc.vuforia.engine-11.4.4.tgz`, pero ese archivo pesa 138 MB y no está en GitHub. Para conseguirlo:
+
+1. Agregar gratis "Vuforia Engine" (PTC) a My Assets en la Unity Asset Store.
+2. En Unity: Window > Package Manager > My Assets > Vuforia Engine > Download > Import.
+3. Al importar, omitir las dependencias, marcar solo `Editor/Migration/AddVuforiaEnginePackage.cs` y `com.ptc.vuforia.engine-11.4.4.tgz`, y en el paso 2 dejar sin marcar todo ProjectSettings (si no, sobrescribe los ajustes del proyecto).
+4. El script mueve el `.tgz` a `Packages/` y Vuforia queda instalado.
+
+### Licencia y marcador
 
 La licencia de Vuforia no está en el repositorio (`VuforiaConfiguration.asset` está en el `.gitignore`). Cada quien pone la suya:
 
 1. Crear una licencia gratis en developer.vuforia.com (License Manager).
 2. En Unity: Ajedrez > Configurar AR con Vuforia (P2). Esto deja la cámara AR, el marcador y los ajustes de Android listos y selecciona `VuforiaConfiguration`.
 3. Pegar la clave en el campo License Key de `VuforiaConfiguration`.
-4. Imprimir `Entregables/Marcador_para_imprimir.pdf` al 100% (cuadrado de 20 cm) y apuntarle la cámara. El tablero aparece sobre el marcador.
+4. Imprimir el marcador y apuntarle la cámara. El tablero aparece sobre él.
+
+El marcador sale de la base de datos del Target Manager `AjedrezAR` (target `Tablero`, la imagen del tablero cyberpunk), que está en `Assets/StreamingAssets/Vuforia/`. Se imprime a 20 cm de ancho. `MarcadorAR` toma el ancho del propio target, así que el tablero 3D queda a la escala correcta aunque en el Target Manager se haya puesto 20 en lugar de 0.2. Para volver al marcador anterior (`Texturas/Marcador.png`, PDF en `Entregables/`) se apaga `Usar Base De Datos` en el objeto `Marcador AR`.
 
 Sin licencia o sin marcador el juego sigue funcionando en modo plano, con una cámara fija y un aviso en pantalla.
 
@@ -64,7 +78,7 @@ Las piezas y el tablero salen de Meshy y se redujeron de caras para que corran e
 ## Prácticas de la clase
 
 - P1 Concurrencia: la IA calcula en un hilo secundario (`AIPlayer`) para no congelar el juego.
-- P2 API: Vuforia Engine. `MarcadorAR` crea un Image Target en tiempo de ejecución con `ObserverFactory.CreateImageTarget`, cuelga el tablero de él y lo muestra o esconde con `OnTargetStatusChanged`. La comunicación es por eventos de `VuforiaApplication` y del observer.
+- P2 API: Vuforia Engine. `MarcadorAR` crea el Image Target al iniciar con `ObserverFactory.CreateImageTarget` (desde la base de datos `AjedrezAR` o desde una imagen), cuelga el tablero de él y lo muestra o esconde con `OnTargetStatusChanged`. La comunicación es por eventos de `VuforiaApplication` y del observer.
 - P3 Base de datos: pendiente.
 
 ## Menú del editor

@@ -3348,8 +3348,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 991597dd45bdeee4a8ce36b2a5254bf4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  usarBaseDeDatos: 1
+  rutaBaseDeDatos: Vuforia/AjedrezAR.xml
+  nombreTarget: Tablero
   marcador: {fileID: 2800000, guid: 710a77b002194644b8d15c4857b865ee, type: 3}
   anchoMarcadorMetros: 0.2
+  cuadrosMarcador: 10
   juego: {fileID: 2023989493}
   usarAR: 1
 --- !u!4 &479008082

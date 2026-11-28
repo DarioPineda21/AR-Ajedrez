@@ -21,3 +21,9 @@
 *.aab
 # Licencia de Vuforia: NO subirla al repositorio
 **/VuforiaConfiguration.asset
+**/VuforiaConfiguration.asset.meta
+# Paquete de Vuforia (138 MB, GitHub no acepta archivos de mas de 100 MB).
+# Se baja gratis de la Asset Store, ver README
+Packages/com.ptc.vuforia.engine-*.tgz
+Assets/Editor/Migration/
+Assets/Editor/Migration.meta
