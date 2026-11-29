@@ -96,7 +96,7 @@ La llave de Groq no está en el repositorio. Para usarla:
 - `Ajedrez > Crear APK` genera `Builds/AjedrezAR.apk`.
 - Hace falta el módulo Android Build Support en Unity Hub (con SDK, NDK y OpenJDK).
 - Se usa la entrada "Activity" y no "GameActivity", porque GameActivity falla al compilar si la ruta del usuario de Windows tiene acentos.
-- Hay un APK ya hecho en la sección Releases del repositorio (versión 1.0).
+- Hay un APK ya hecho en `Entregables/AjedrezAR.apk` (versión 1.0). Trae la llave de Groq adentro.
 
 ## Prácticas de la clase
 
