@@ -40,6 +40,7 @@ public class ChessGame : MonoBehaviour
     [HideInInspector] public bool modoAR = false;
 
     bool yaAvisoFin = false;   // para no avisar dos veces que se acabo la partida
+    bool partidaGuardada = false;   // para guardar una sola vez cada partida en la base de datos (P3)
 
     // Consejero (motor + Groq)
     ConsejoIA consejo;
@@ -141,6 +142,7 @@ public class ChessGame : MonoBehaviour
         hasLastMove = false;
         lastStats = default(SearchResult);
         yaAvisoFin = false;
+        partidaGuardada = false;
         QuitarConsejo();
 
         view.Rebuild(board);
@@ -153,6 +155,12 @@ public class ChessGame : MonoBehaviour
         legal = board.LegalMoves();
         status = board.GetStatus(legal);
         inCheck = board.InCheck();
+
+        // Practica 3: al terminar la partida se guarda en la base de datos
+        if (status != GameStatus.Playing)
+            GuardarPartida(status == GameStatus.Checkmate ? (board.WhiteToMove ? "Derrota" : "Victoria") : "Tablas");
+        else if (Campana.activa && !board.WhiteToMove && JugadasRestantes() <= 0)
+            GuardarPartida("Derrota");
 
         // En la campaña, cuando se acaba la partida se pasa al siguiente nivel o a la derrota
         if (Campana.activa && status != GameStatus.Playing && !yaAvisoFin)
@@ -191,6 +199,20 @@ public class ChessGame : MonoBehaviour
                 view.Highlight(legal[i].To, legal[i].IsCapture ? Tablero.CaptureColor : Tablero.MoveColor);
             }
         }
+    }
+
+    // Guarda la partida terminada (Practica 3, SQLite). El resultado es desde el punto de vista de las blancas
+    void GuardarPartida(string resultado)
+    {
+        if (partidaGuardada) return;
+        partidaGuardada = true;
+        string modo = Campana.activa ? "Campana" : (vsAI ? "Libre" : "DosJugadores");
+        BaseDatos.GuardarPartida(modo, Campana.activa ? Campana.nivel : 0, resultado, (history.Count + 1) / 2, vsAI ? level : 0);
+    }
+
+    void OnDestroy()
+    {
+        BaseDatos.Cerrar();
     }
 
     // Jugadas que le quedan a las blancas para dar el mate (solo en la campaña).
@@ -444,8 +466,8 @@ public class ChessGame : MonoBehaviour
     {
         switch (status)
         {
-            case GameStatus.Checkmate: return "Jaque mate. Ganan las " + (board.WhiteToMove ? "negras" : "blancas");
-            case GameStatus.Stalemate: return "Tablas por ahogado";
+            case GameStatus.Checkmate: return "Jaque mate. Ganan las " + (board.WhiteToMove ? "negras" : "blancas") + "\n" + BaseDatos.Resumen();
+            case GameStatus.Stalemate: return "Tablas por ahogado\n" + BaseDatos.Resumen();
             case GameStatus.DrawFiftyMoves: return "Tablas por la regla de las 50 jugadas";
             case GameStatus.DrawMaterial: return "Tablas por material insuficiente";
         }
