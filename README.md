@@ -35,7 +35,7 @@ La licencia de Vuforia no está en el repositorio (`VuforiaConfiguration.asset` 
 3. Pegar la clave en el campo License Key de `VuforiaConfiguration`.
 4. Imprimir el marcador y apuntarle la cámara. El tablero aparece sobre él.
 
-El marcador sale de la base de datos del Target Manager `AjedrezAR` (target `Tablero`, la imagen del tablero cyberpunk), que está en `Assets/StreamingAssets/Vuforia/`. Se imprime a 20 cm de ancho. `MarcadorAR` toma el ancho del propio target, así que el tablero 3D queda a la escala correcta aunque en el Target Manager se haya puesto 20 en lugar de 0.2. Para volver al marcador anterior (`Texturas/Marcador.png`, PDF en `Entregables/`) se apaga `Usar Base De Datos` en el objeto `Marcador AR`.
+El marcador es la imagen `Assets/AjedrezAR/Texturas/Marcador.png` (la escena de la colonia invadida, vertical). Está registrada en la base de datos del Target Manager `AjedrezAR`, que está en `Assets/StreamingAssets/Vuforia/`. Se imprime a 20 cm de ancho (`Entregables/Marcador_para_imprimir.pdf`, página A3). `MarcadorAR` toma el ancho del propio target, así que el tablero 3D queda a la escala correcta aunque en el Target Manager se haya puesto 20 en lugar de 0.2. Si se cambia la imagen hay que subir la nueva al Target Manager y reemplazar `AjedrezAR.xml` y `AjedrezAR.dat`; sin base de datos se puede apagar `Usar Base De Datos` en el objeto `Marcador AR` y el juego crea el marcador directo desde `Marcador.png`.
 
 Sin licencia o sin marcador el juego sigue funcionando en modo plano, con una cámara fija y un aviso en pantalla.
 
